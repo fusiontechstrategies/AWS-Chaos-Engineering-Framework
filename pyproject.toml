@@ -13,7 +13,7 @@ authors = [{ name = "Fusion Technology Strategies" }]
 dependencies = [
   "boto3==1.43.118",
   "botocore==1.43.118",
-  "PyYAML==6.0.3",
+  "PyYAML==6.0.4",
 ]
 classifiers = [
   "Environment :: Console",
