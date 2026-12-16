@@ -1176,10 +1176,17 @@ def test_generated_sdist_metadata_never_authorizes_new_members_or_hooks(
                 item for item in archive if item.name.endswith(egg + "PKG-INFO")
             )
             value = archive.extractfile(member).read()
-        replacements[egg + "PKG-INFO"] = value.replace(
-            b"Requires-Dist: boto3==1.43.118",
-            b"Requires-Dist: unreviewed-backend==1.0.0",
+        # Locate the actual pin so a routine SDK update cannot turn the
+        # tampering fixture into a byte-for-byte copy of the approved file.
+        (boto3_record,) = (
+            line for line in value.splitlines()
+            if line.startswith(b"Requires-Dist: boto3==")
         )
+        modified = value.replace(
+            boto3_record, b"Requires-Dist: unreviewed-backend==1.0.0", 1
+        )
+        assert modified != value
+        replacements[egg + "PKG-INFO"] = modified
     elif attack == "entry_points":
         replacements[egg + "entry_points.txt"] = (
             b"[console_scripts]\nextra = scripts.custom_backend:main\n"
